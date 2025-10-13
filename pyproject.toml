@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wg-telegram-manager"
+version = "1.0.0"
+description = "Self-service WireGuard peer manager for Telegram"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Aria Abbasi", email = "89128045+Aria-Abbasi@users.noreply.github.com" }]
+keywords = ["wireguard", "telegram", "vpn", "aiogram", "ipam"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: AsyncIO",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Networking",
+]
+dependencies = [
+  "aiogram>=3.15,<4",
+  "aiosqlite>=0.20,<1",
+  "apscheduler>=3.10,<4",
+  "cryptography>=43,<52",
+  "pillow>=10,<14",
+  "pydantic>=2.7,<3",
+  "qrcode[pil]>=8,<9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "opencv-python-headless>=4.9",
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.5",
+]
+
+[project.scripts]
+wg-manager = "main:cli"
+
+[tool.setuptools]
+py-modules = ["config", "main"]
+
+[tool.setuptools.packages.find]
+include = ["bot*", "db*", "wg*", "scheduler*"]
+
+[tool.setuptools.package-data]
+db = ["schema.sql"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv", "data", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bot", "config", "db", "main", "scheduler", "wg"]

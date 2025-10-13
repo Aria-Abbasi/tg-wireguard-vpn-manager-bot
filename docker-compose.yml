@@ -1,0 +1,27 @@
+services:
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wg-telegram-manager:latest
+    container_name: wg-telegram-manager
+    restart: unless-stopped
+    env_file:
+      - .env
+    # WireGuard must be configured in the host network namespace. Grant only the
+    # capability required to apply interface changes, never full privileged mode.
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - wg-state:/var/lib/wg-manager
+    healthcheck:
+      test: ["CMD", "python", "main.py", "--check"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  wg-state:
+    driver: local
